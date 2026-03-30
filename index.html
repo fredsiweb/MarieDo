@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz — Sénatrice Marie-Do Aeschlimann</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Source+Sans+3:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bleu: #002B5C;
+    --rouge: #C0272D;
+    --or: #C8A44A;
+    --creme: #F7F3EC;
+    --blanc: #FFFFFF;
+    --gris: #6B6B6B;
+    --vert: #2E7D32;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Source Sans 3', sans-serif;
+    background: var(--bleu);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background-image: 
+      radial-gradient(ellipse at 20% 50%, rgba(200,164,74,0.08) 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 20%, rgba(192,39,45,0.06) 0%, transparent 50%);
+  }
+
+  .container {
+    width: 100%;
+    max-width: 720px;
+  }
+
+  /* HEADER */
+  .header {
+    text-align: center;
+    margin-bottom: 28px;
+    animation: fadeDown 0.6s ease both;
+  }
+
+  .header .tricolore {
+    display: flex;
+    justify-content: center;
+    gap: 0;
+    margin-bottom: 16px;
+  }
+  .tricolore span {
+    width: 28px; height: 5px; border-radius: 2px;
+  }
+  .tricolore .bleu { background: #002B5C; border: 1px solid rgba(255,255,255,0.3); }
+  .tricolore .blanc { background: #fff; }
+  .tricolore .rouge { background: #C0272D; }
+
+  .header h1 {
+    font-family: 'Playfair Display', serif;
+    color: var(--blanc);
+    font-size: clamp(1.4rem, 4vw, 2rem);
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    line-height: 1.2;
+  }
+  .header h1 em {
+    color: var(--or);
+    font-style: italic;
+  }
+  .header p {
+    color: rgba(255,255,255,0.6);
+    font-size: 0.85rem;
+    margin-top: 8px;
+    font-weight: 300;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  /* CARD */
+  .card {
+    background: var(--creme);
+    border-radius: 4px;
+    padding: 36px 36px 28px;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.3), 0 0 0 1px rgba(200,164,74,0.2);
+    position: relative;
+    overflow: hidden;
+    animation: fadeUp 0.5s ease both 0.2s;
+  }
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--bleu), var(--or), var(--rouge));
+  }
+
+  /* PROGRESS */
+  .progress-bar {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 24px;
+  }
+  .progress-dot {
+    flex: 1;
+    height: 3px;
+    background: #ddd;
+    border-radius: 2px;
+    transition: background 0.4s ease;
+  }
+  .progress-dot.done { background: var(--bleu); }
+  .progress-dot.current { background: var(--or); }
+
+  /* CATEGORY TAG */
+  .category {
+    display: inline-block;
+    font-size: 0.7rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    font-weight: 600;
+    color: var(--rouge);
+    border: 1px solid var(--rouge);
+    padding: 3px 10px;
+    border-radius: 2px;
+    margin-bottom: 16px;
+  }
+
+  /* COUNTER */
+  .counter {
+    font-size: 0.75rem;
+    color: var(--gris);
+    float: right;
+    margin-top: 4px;
+    font-weight: 300;
+  }
+
+  /* QUESTION */
+  .question {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1rem, 2.5vw, 1.25rem);
+    color: var(--bleu);
+    line-height: 1.5;
+    margin-bottom: 24px;
+    min-height: 60px;
+  }
+
+  /* OPTIONS */
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 24px;
+  }
+
+  .option {
+    background: white;
+    border: 1.5px solid #e0d9cf;
+    border-radius: 3px;
+    padding: 13px 18px;
+    cursor: pointer;
+    font-family: 'Source Sans 3', sans-serif;
+    font-size: 0.92rem;
+    color: #333;
+    text-align: left;
+    transition: all 0.2s ease;
+    position: relative;
+    overflow: hidden;
+  }
+  .option::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+    background: var(--or);
+    transform: scaleY(0);
+    transition: transform 0.2s ease;
+    transform-origin: bottom;
+  }
+  .option:hover:not(:disabled) {
+    border-color: var(--bleu);
+    background: #f0f4f8;
+    transform: translateX(3px);
+  }
+  .option:hover:not(:disabled)::before { transform: scaleY(1); }
+  .option:disabled { cursor: default; }
+  .option.correct {
+    background: #e8f5e9;
+    border-color: var(--vert);
+    color: var(--vert);
+    font-weight: 600;
+    transform: translateX(4px);
+  }
+  .option.correct::before { background: var(--vert); transform: scaleY(1); }
+  .option.wrong {
+    background: #fdecea;
+    border-color: var(--rouge);
+    color: var(--rouge);
+    text-decoration: line-through;
+    opacity: 0.8;
+  }
+
+  /* EXPLANATION */
+  .explanation {
+    background: var(--bleu);
+    color: rgba(255,255,255,0.9);
+    padding: 14px 18px;
+    border-radius: 3px;
+    font-size: 0.85rem;
+    line-height: 1.6;
+    margin-bottom: 20px;
+    display: none;
+    border-left: 3px solid var(--or);
+    animation: slideIn 0.3s ease;
+  }
+  .explanation.show { display: block; }
+  .explanation strong { color: var(--or); }
+
+  /* BUTTONS */
+  .btn {
+    font-family: 'Source Sans 3', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 11px 28px;
+    border: none;
+    border-radius: 2px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .btn-primary {
+    background: var(--bleu);
+    color: white;
+    display: none;
+  }
+  .btn-primary:hover { background: #003a7a; transform: translateY(-1px); }
+  .btn-primary.show { display: inline-block; }
+
+  .btn-footer {
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  /* SCORE SCREEN */
+  .score-screen {
+    display: none;
+    text-align: center;
+    padding: 20px 0;
+    animation: fadeUp 0.5s ease;
+  }
+  .score-screen.show { display: block; }
+  .score-circle {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    background: var(--bleu);
+    margin: 0 auto 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border: 3px solid var(--or);
+    box-shadow: 0 0 30px rgba(200,164,74,0.3);
+  }
+  .score-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.2rem;
+    font-weight: 700;
+    color: white;
+    line-height: 1;
+  }
+  .score-total {
+    font-size: 0.8rem;
+    color: rgba(255,255,255,0.6);
+    margin-top: 2px;
+  }
+  .score-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem;
+    color: var(--bleu);
+    margin-bottom: 10px;
+  }
+  .score-msg {
+    color: var(--gris);
+    font-size: 0.9rem;
+    line-height: 1.6;
+    margin-bottom: 28px;
+    max-width: 420px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .badges {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 28px;
+  }
+  .badge {
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    font-weight: 600;
+    padding: 5px 12px;
+    border-radius: 2px;
+    border: 1px solid;
+  }
+  .badge-bleu { color: var(--bleu); border-color: var(--bleu); background: rgba(0,43,92,0.06); }
+  .badge-rouge { color: var(--rouge); border-color: var(--rouge); background: rgba(192,39,45,0.06); }
+  .badge-or { color: #8B6914; border-color: var(--or); background: rgba(200,164,74,0.1); }
+  .btn-restart {
+    background: var(--rouge);
+    color: white;
+  }
+  .btn-restart:hover { background: #a0212a; transform: translateY(-1px); }
+
+  /* QUESTION SCREEN */
+  .question-screen { display: block; }
+  .question-screen.hide { display: none; }
+
+  /* INTRO */
+  .intro-screen {
+    text-align: center;
+    padding: 10px 0 20px;
+    animation: fadeUp 0.5s ease;
+  }
+  .intro-screen.hide { display: none; }
+  .intro-icon {
+    font-size: 3rem;
+    margin-bottom: 16px;
+  }
+  .intro-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem;
+    color: var(--bleu);
+    margin-bottom: 12px;
+  }
+  .intro-desc {
+    color: var(--gris);
+    font-size: 0.88rem;
+    line-height: 1.7;
+    margin-bottom: 24px;
+  }
+  .intro-tags {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+    margin-bottom: 28px;
+  }
+  .tag {
+    font-size: 0.72rem;
+    padding: 4px 10px;
+    background: rgba(0,43,92,0.08);
+    color: var(--bleu);
+    border-radius: 20px;
+    font-weight: 600;
+  }
+
+  @keyframes fadeDown { from { opacity:0; transform: translateY(-16px); } to { opacity:1; transform: none; } }
+  @keyframes fadeUp { from { opacity:0; transform: translateY(16px); } to { opacity:1; transform: none; } }
+  @keyframes slideIn { from { opacity:0; transform: translateX(-8px); } to { opacity:1; transform: none; } }
+
+  .sr-feedback {
+    font-size: 0.8rem;
+    color: var(--gris);
+    margin-top: 6px;
+    min-height: 18px;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header">
+    <div class="tricolore">
+      <span class="bleu"></span><span class="blanc"></span><span class="rouge"></span>
+    </div>
+    <h1>Connaissez-vous<br><em>Marie-Do Aeschlimann</em> ?</h1>
+    <p>Sénatrice des Hauts-de-Seine · Les Républicains</p>
+  </div>
+
+  <div class="card" id="card">
+
+    <!-- INTRO -->
+    <div class="intro-screen" id="introScreen">
+      <div class="intro-icon">🏛️</div>
+      <div class="intro-title">Testez vos connaissances</div>
+      <div class="intro-desc">
+        Découvrez en 12 questions l'action parlementaire de la sénatrice Marie-Do Aeschlimann,<br>
+        élue des Hauts-de-Seine et adjointe au maire d'Asnières-sur-Seine.
+      </div>
+      <div class="intro-tags">
+        <span class="tag">Santé</span>
+        <span class="tag">Sécurité</span>
+        <span class="tag">Famille</span>
+        <span class="tag">Éducation</span>
+        <span class="tag">Collectivités</span>
+        <span class="tag">Inclusion</span>
+        <span class="tag">Pouvoir d'achat</span>
+        <span class="tag">Droits des femmes</span>
+      </div>
+      <button class="btn btn-primary show" onclick="startQuiz()">Commencer le quiz →</button>
+    </div>
+
+    <!-- QUESTION SCREEN -->
+    <div class="question-screen hide" id="questionScreen">
+      <div class="progress-bar" id="progressBar"></div>
+      <div>
+        <span class="category" id="catLabel"></span>
+        <span class="counter" id="counter"></span>
+      </div>
+      <div class="question" id="questionText"></div>
+      <div class="options" id="optionsContainer"></div>
+      <div class="explanation" id="explanation"></div>
+      <div class="btn-footer">
+        <button class="btn btn-primary" id="nextBtn" onclick="nextQuestion()">Question suivante →</button>
+      </div>
+      <div class="sr-feedback" id="feedback"></div>
+    </div>
+
+    <!-- SCORE SCREEN -->
+    <div class="score-screen" id="scoreScreen">
+      <div class="score-circle">
+        <div class="score-num" id="scoreNum">0</div>
+        <div class="score-total" id="scoreTotal">/12</div>
+      </div>
+      <div class="score-title" id="scoreTitle"></div>
+      <div class="score-msg" id="scoreMsg"></div>
+      <div class="badges" id="badgesContainer"></div>
+      <button class="btn btn-restart" onclick="restartQuiz()">↺ Recommencer</button>
+    </div>
+
+  </div>
+</div>
+
+<script>
+const questions = [
+  {
+    cat: "Santé",
+    q: "En tant que rapporteure, Marie-Do Aeschlimann a travaillé sur le thème de la prévention en santé. Selon ses travaux, quelle proportion des dépenses de santé représente la prévention ?",
+    opts: ["3 %", "10 %", "20 %", "50 %"],
+    ans: 0,
+    exp: "<strong>Seulement 3 %</strong> des dépenses de santé sont consacrées à la prévention. La sénatrice estime que <strong>la meilleure dépense de santé, c'est celle que l'on évite</strong>, et plaide pour une stratégie nationale de prévention ambitieuse."
+  },
+  {
+    cat: "Santé",
+    q: "Marie-Do Aeschlimann a interrogé la ministre sur la vaccination HPV. Contre quels cancers cette vaccination permet-elle de prévenir jusqu'à 90 % des cas ?",
+    opts: ["Cancer du sein", "Cancer du poumon", "Cancer du col de l'utérus", "Cancer de la prostate"],
+    ans: 2,
+    exp: "La vaccination contre les <strong>papillomavirus humains (HPV)</strong>, responsables notamment du <strong>cancer du col de l'utérus</strong>, de la gorge et de l'anus, peut prévenir jusqu'à <strong>90 % de ces cancers</strong> selon la campagne nationale."
+  },
+  {
+    cat: "Collectivités",
+    q: "Le Sénat a réduit la contribution des collectivités locales prévue par le gouvernement. De combien de milliards l'a-t-il ramenée ?",
+    opts: ["De 5 à 2,2 milliards €", "De 10 à 7 milliards €", "De 3 à 1 milliard €", "De 8 à 4 milliards €"],
+    ans: 0,
+    exp: "Le Sénat a réduit la contribution des collectivités locales <strong>de 5 à 2,2 milliards d'euros</strong>, grâce notamment aux amendements de Marie-Do Aeschlimann, pour préserver leurs finances et leur capacité d'investissement."
+  },
+  {
+    cat: "Pouvoir d'achat",
+    q: "Marie-Do Aeschlimann a été rapporteure de la loi sur les tickets-restaurant. Jusqu'à quand a-t-elle fait prolonger leur usage pour les courses alimentaires ?",
+    opts: ["31 décembre 2024", "31 décembre 2025", "31 décembre 2026", "31 décembre 2027"],
+    ans: 2,
+    exp: "Sur son rapport, le Sénat a voté la prolongation <strong>jusqu'au 31 décembre 2026</strong> de l'usage des tickets-restaurant pour acheter des produits alimentaires non directement consommables au supermarché, bénéficiant à <strong>5,5 millions de salariés</strong>."
+  },
+  {
+    cat: "Sécurité",
+    q: "Sur la police municipale, Marie-Do Aeschlimann s'est opposée à un texte imposant quoi aux agents ?",
+    opts: ["Le port d'une caméra piéton", "La remise d'un récépissé lors de chaque contrôle", "Le dépôt d'armes en dehors du service", "Le suivi d'une formation annuelle obligatoire"],
+    ans: 1,
+    exp: "La sénatrice s'est opposée à un texte imposant aux agents de <strong>délivrer un récépissé lors de chaque contrôle d'identité</strong>, une mesure qu'elle a jugée source de suspicion malvenue, défendant la confiance envers la police de proximité."
+  },
+  {
+    cat: "Famille",
+    q: "Marie-Do Aeschlimann a déposé une proposition de loi pour reconnaître une nouvelle profession. Laquelle ?",
+    opts: ["Animateur périscolaire", "Conseiller conjugal et familial", "Assistant maternel scolaire", "Médiateur familial"],
+    ans: 1,
+    exp: "Elle a déposé une proposition de loi visant à <strong>reconnaître la profession de conseiller conjugal et familial</strong>, afin de mieux accompagner les ruptures conjugales et soutenir la parentalité face aux défis des familles modernes."
+  },
+  {
+    cat: "Inclusion",
+    q: "Dans les Hauts-de-Seine, combien de temps faut-il en moyenne pour obtenir une décision de la MDPH (Maison Départementale des Personnes Handicapées) ?",
+    opts: ["3 mois", "6 mois", "9 mois", "18 mois"],
+    ans: 2,
+    exp: "L'instruction des dossiers à la MDPH 92 atteint en moyenne <strong>neuf mois</strong>, alors qu'elle ne devrait pas dépasser quatre mois. Marie-Do Aeschlimann alerte sur ces délais anormaux qui fragilisent les familles en attente d'une aide humaine."
+  },
+  {
+    cat: "Éducation",
+    q: "Marie-Do Aeschlimann s'est mobilisée pour les jardins d'enfants. Quelle loi les avait mis en danger ?",
+    opts: ["Loi Blanquer de 2019", "Loi Macron de 2020", "Loi Darmanin de 2021", "Loi Dussopt de 2018"],
+    ans: 0,
+    exp: "La <strong>loi Blanquer de 2019</strong> avait abaissé l'instruction obligatoire à 3 ans, menaçant de faire disparaître les jardins d'enfants. Le Sénat a adopté une loi pérennisant ces structures dans les Hauts-de-Seine, les sauvant à la rentrée 2024."
+  },
+  {
+    cat: "Droits des femmes",
+    q: "Marie-Do Aeschlimann co-rapporteure a mené une mission sur les femmes dans les sciences. Dans les grandes écoles scientifiques, quelle est la proportion de femmes ?",
+    opts: ["5 %", "15 %", "25 %", "40 %"],
+    ans: 1,
+    exp: "Dans les grandes écoles scientifiques et d'ingénieurs, les femmes ne représentent que <strong>15 %</strong> des effectifs. La mission a formulé des recommandations pour encourager les jeunes filles à choisir des filières scientifiques et d'ingénierie."
+  },
+  {
+    cat: "Solidarité",
+    q: "Marie-Do Aeschlimann a proposé une loi pour réduire le gaspillage alimentaire. Combien de tonnes d'invendus alimentaires permet-elle de redistribuer selon ses estimations ?",
+    opts: ["1 million de tonnes", "10 millions de tonnes", "50 millions de tonnes", "Pas de données"],
+    ans: 1,
+    exp: "La proposition de loi porte sur les <strong>10 millions de tonnes</strong> d'invendus alimentaires gaspillés chaque année. Elle vise à renforcer le réseau de collecte des commerces de proximité et à intégrer davantage ces acteurs dans la lutte contre la précarité."
+  },
+  {
+    cat: "Mémoire & Citoyenneté",
+    q: "Marie-Do Aeschlimann organise chaque année une commémoration liée à l'Arménie. Avec qui Asnières-sur-Seine entretient-elle un lien historique fort en lien avec cette cause ?",
+    opts: ["Elle soutient la communauté arménienne de Courbevoie", "Asnières commémore le génocide arménien en présence du consul", "Elle co-organise à Asnières la commémoration du génocide de 1915", "Elle parraine un lycée franco-arménien"],
+    ans: 2,
+    exp: "Marie-Do Aeschlimann participe chaque année à la <strong>commémoration du génocide arménien de 1915</strong>, organisée à Asnières-sur-Seine, aux côtés du maire, de conseillers municipaux et de nombreux amis de l'Arménie, pour honorer la mémoire et transmettre aux jeunes générations."
+  },
+  {
+    cat: "Formation & Insertion",
+    q: "Marie-Do Aeschlimann a initié un partenariat avec Alain Ducasse dans les Hauts-de-Seine. Quel en est l'objectif ?",
+    opts: ["Promouvoir la gastronomie française à l'étranger", "Former des apprentis cuisiniers multi-étoilés en insertion", "Créer un guide Michelin des restaurants solidaires", "Organiser des repas officiels au Sénat"],
+    ans: 1,
+    exp: "En tant que vice-présidente de la Région Île-de-France, elle a initié le <strong>Campus Alain Ducasse</strong>, un programme d'insertion innovant accueillant 12 Franciliens en formation de chef de cuisine, ouvert à tous, misant sur l'excellence gastronomique comme tremplin vers l'emploi."
+  }
+];
+
+let current = 0;
+let score = 0;
+let answered = false;
+let topicScores = {};
+
+function startQuiz() {
+  document.getElementById('introScreen').classList.add('hide');
+  document.getElementById('questionScreen').classList.remove('hide');
+  renderQuestion();
+}
+
+function buildProgress() {
+  const bar = document.getElementById('progressBar');
+  bar.innerHTML = '';
+  questions.forEach((_, i) => {
+    const dot = document.createElement('div');
+    dot.className = 'progress-dot' + (i < current ? ' done' : i === current ? ' current' : '');
+    bar.appendChild(dot);
+  });
+}
+
+function renderQuestion() {
+  answered = false;
+  const q = questions[current];
+  document.getElementById('catLabel').textContent = q.cat;
+  document.getElementById('counter').textContent = `${current + 1} / ${questions.length}`;
+  document.getElementById('questionText').textContent = q.q;
+  document.getElementById('explanation').classList.remove('show');
+  document.getElementById('nextBtn').classList.remove('show');
+  document.getElementById('feedback').textContent = '';
+
+  const opts = document.getElementById('optionsContainer');
+  opts.innerHTML = '';
+  q.opts.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option';
+    btn.textContent = opt;
+    btn.onclick = () => selectOption(i);
+    opts.appendChild(btn);
+  });
+  buildProgress();
+}
+
+function selectOption(idx) {
+  if (answered) return;
+  answered = true;
+  const q = questions[current];
+  const opts = document.querySelectorAll('.option');
+  opts.forEach(b => b.disabled = true);
+
+  const isCorrect = idx === q.ans;
+  opts[idx].classList.add(isCorrect ? 'correct' : 'wrong');
+  if (!isCorrect) opts[q.ans].classList.add('correct');
+
+  if (isCorrect) {
+    score++;
+    topicScores[q.cat] = (topicScores[q.cat] || 0) + 1;
+    document.getElementById('feedback').textContent = '✓ Bonne réponse !';
+    document.getElementById('feedback').style.color = '#2E7D32';
+  } else {
+    document.getElementById('feedback').textContent = '✗ Ce n\'est pas la bonne réponse.';
+    document.getElementById('feedback').style.color = '#C0272D';
+  }
+
+  document.getElementById('explanation').innerHTML = q.exp;
+  document.getElementById('explanation').classList.add('show');
+  document.getElementById('nextBtn').classList.add('show');
+  document.getElementById('nextBtn').textContent = current < questions.length - 1 ? 'Question suivante →' : 'Voir mon score →';
+}
+
+function nextQuestion() {
+  current++;
+  if (current >= questions.length) {
+    showScore();
+  } else {
+    renderQuestion();
+    document.getElementById('card').scrollTop = 0;
+  }
+}
+
+function showScore() {
+  document.getElementById('questionScreen').classList.add('hide');
+  const ss = document.getElementById('scoreScreen');
+  ss.classList.add('show');
+
+  document.getElementById('scoreNum').textContent = score;
+  document.getElementById('scoreTotal').textContent = '/' + questions.length;
+
+  let title, msg;
+  const pct = score / questions.length;
+  if (pct >= 0.9) {
+    title = '🏆 Expert(e) !';
+    msg = 'Félicitations ! Vous connaissez parfaitement l\'action de la sénatrice Marie-Do Aeschlimann. Un vrai citoyen engagé des Hauts-de-Seine !';
+  } else if (pct >= 0.7) {
+    title = '⭐ Très bon résultat !';
+    msg = 'Vous êtes bien informé(e) sur le travail parlementaire de Marie-Do Aeschlimann. Continuez à suivre l\'actualité sénatoriale !';
+  } else if (pct >= 0.5) {
+    title = '👍 Bon début !';
+    msg = 'Vous avez quelques bonnes connaissances. La sénatrice mène de nombreux combats — n\'hésitez pas à relire le livret pour en apprendre davantage.';
+  } else {
+    title = '📖 À découvrir !';
+    msg = 'L\'action de la sénatrice est riche et variée. Nous vous invitons à relire ce livret bilan pour mieux la connaître !';
+  }
+  document.getElementById('scoreTitle').textContent = title;
+  document.getElementById('scoreMsg').textContent = msg;
+
+  // Badges
+  const badges = document.getElementById('badgesContainer');
+  badges.innerHTML = '';
+  const colors = ['badge-bleu','badge-rouge','badge-or'];
+  let ci = 0;
+  Object.keys(topicScores).forEach(cat => {
+    const b = document.createElement('div');
+    b.className = 'badge ' + colors[ci % colors.length];
+    b.textContent = cat;
+    badges.appendChild(b);
+    ci++;
+  });
+}
+
+function restartQuiz() {
+  current = 0;
+  score = 0;
+  answered = false;
+  topicScores = {};
+  document.getElementById('scoreScreen').classList.remove('show');
+  document.getElementById('questionScreen').classList.remove('hide');
+  renderQuestion();
+}
+</script>
+</body>
+</html>
